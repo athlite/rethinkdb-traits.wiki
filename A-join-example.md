@@ -1,3 +1,5 @@
+## How to compose queries with related Group + Rapper
+
 ```javascript
 
 Promise = require('bluebird');
