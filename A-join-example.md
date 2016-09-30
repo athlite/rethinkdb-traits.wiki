@@ -159,7 +159,7 @@ Promise.all([
     })
     .then( (coasts) => {
 
-        // coasts will be joined with rappers
+        // coast will be merged with rappers
         console.log(JSON.stringify(coasts,null,4));
 
         // clean it up
