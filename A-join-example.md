@@ -210,3 +210,22 @@ This will yield
     }
 ]
 ```
+
+```js
+Rapper.byNameWithCoast('Method Man')
+.then( (rapper) => {
+    console.assert(rapper.name === 'Method Man');
+})
+```
+yields
+```json
+{
+    "coast": [
+        {
+            "name": "East Coast"
+        }
+    ],
+    "id": "5c6a3083-9230-4a7c-a809-32143dfe49fc",
+    "name": "Method Man"
+}
+```
