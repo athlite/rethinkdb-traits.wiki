@@ -154,7 +154,6 @@ Promise.all([
     })
     .then( (res) => {
 
-        // This is it!
         // A reusable function!
         return Coast.withRappers();
     })
