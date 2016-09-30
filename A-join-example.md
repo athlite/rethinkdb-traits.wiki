@@ -22,6 +22,7 @@ Promise.all([
 
     Traits.create('groups',{
         traits: {
+            // Group.withRappers()
             withRappers: function(rql) {
                 return rql.merge(function (group) {
                     return group.merge({
