@@ -1,6 +1,6 @@
 ## Compose one-to-many relationship between Coast and Rappers
 
-### A model: Coast
+A model: Coast
 
 ```javascript
 const r = require('rethinkdb');
