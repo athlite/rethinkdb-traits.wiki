@@ -4,8 +4,6 @@
 
 ```javascript
 
-let Rapper;
-
 Promise = require('bluebird');
 const r = require('rethinkdb');
 
