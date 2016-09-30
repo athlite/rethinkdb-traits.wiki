@@ -125,9 +125,9 @@ const Traits = require('rethinkdb-traits')({
 Promise.all([
     require('./models/coast')(Traits),
     require('./models/rapper')(Traits)
-]).then( (promises) => {
+]).then( (models) => {
 
-    const [ Coast, Rapper ] = promises;
+    const [ Coast, Rapper ] = models;
 
     return Coast.create([
         {
