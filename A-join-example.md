@@ -1,5 +1,4 @@
 ```javascript
-let Rapper;
 
 Promise = require('bluebird');
 const r = require('rethinkdb');
@@ -22,8 +21,24 @@ const mapNewVals = function (rql) {
 Promise.all([
 
     Traits.create('groups',{
+        traits: {
+            withRappers: function(rql) {
+                return rql.merge(function (group) {
+                    return group.merge({
+                        rappers: r.table('rappers')
+                            .getAll(group('id'), { index: 'groupId' })
+                            .coerceTo('array')
+                    });
+                })
+            }
+        },
         after: {
-            create: [mapNewVals]
+            create: [mapNewVals],
+            withRappers: [
+                function (result) {
+                    return result.coerceTo('array')
+                } 
+            ]
         }
     }),
 
@@ -68,24 +83,29 @@ Promise.all([
     ], { returnChanges: true })
     .then( (groups) => {
 
-        const [west,east] = groups;
+        const [westCoast,eastCoast] = groups;
 
         return Rapper.create([{
             name: 'Biggie Smalls',
-            groupId: east.id
+            groupId: eastCoast.id
         },{
             name: 'Tupac',
-            groupId: west.id
+            groupId: westCoast.id
+        },{
+            name: 'Method Man',
+            groupId: eastCoast.id
         }], { returnChanges: true });
     })
     .then( (res) => {
 
-        return Rapper.withGroup();
+        // This is it!
+        // A reusable function!
+        return Group.withRappers();
     })
-    .then( (rappers) => {
+    .then( (groups) => {
 
-        // group will be joined with rappers
-        console.log(JSON.stringify(rappers,null,4));
+        // groups will be joined with rappers
+        console.log(JSON.stringify(groups,null,4));
 
         // clean it up
         return Promise.all([Rapper.delete(),Group.delete()]);
@@ -100,3 +120,4 @@ Promise.all([
     })
 });
 ```
+
