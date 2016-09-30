@@ -1,4 +1,4 @@
-## How to compose queries with related Group + Rapper
+## How to compose relations between Group and Rapper
 
 ```javascript
 
