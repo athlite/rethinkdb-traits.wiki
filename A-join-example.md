@@ -214,7 +214,9 @@ This will yield
 ```js
 Rapper.byNameWithCoast('Method Man')
 .then( (rapper) => {
+
     console.assert(rapper.name === 'Method Man');
+    console.log(JSON.stringify(rapper,null,4));
 })
 ```
 yields
