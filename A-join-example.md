@@ -1,6 +1,113 @@
 ## Compose one-to-many relationship between Coast and Rappers
 
-... and vice versa
+### A model: Coast
+
+```javascript
+const r = require('rethinkdb');
+
+const Coast = {
+    traits: {
+        // will be accessible thru Coast.withRappers()
+        withRappers: function(rql) {
+            return rql.merge(function (coast) {
+                return coast.merge({
+                    rappers: r.table('rappers')
+                        .getAll(coast('id'), { index: 'coastId' })
+                        .coerceTo('array')
+                });
+            })
+        }
+    },
+    after: {
+        create: [
+            function(rql){
+                return rql('changes').map(function (change) {
+
+                    return change('new_val');
+                });
+            }
+        ],
+        withRappers: [
+            function (result) {
+                return result.coerceTo('array')
+            } 
+        ]
+    }
+};
+
+module.exports = function (Traits) {
+
+    return Traits.create('coasts', Coast);
+};
+```
+Another model: Rapper
+
+```javascript
+const r = require('rethinkdb');
+const mergeCoast = function (rql) {
+
+    return rql.map(function (rapper) {
+
+        return rapper.merge({
+            coast: r.table('coasts')
+                .getAll(rapper('coastId'))
+                .without('id')
+                .coerceTo('array')
+            }).without('coastId')
+        });
+};
+
+const Rapper = {
+    traits: {
+        byNameWithCoast: function (rql, name) {
+            return rql.getAll(name, { index: 'name' });
+        },
+        // Will be accessible thru Rapper.withGroup()
+        withCoast: function (rql) {
+
+            // do everything in before action
+            return rql;
+        }
+    },
+    before: {
+        'withCoast': [mergeCoast]
+    },
+    after: {
+        'byNameWithCoast': [
+            mergeCoast,
+            function (result) {
+
+                return result(0);
+            }
+        ],
+        create: [
+            function (rql) {
+
+                return rql('changes').map(function (change) {
+
+                    return change('new_val');
+                });
+            }
+        ],
+        withCoast: [
+            function (res) {
+                return res.coerceTo('array');
+            }
+        ]
+    }
+};
+
+const indexes = {
+    coastId: {},
+    name: {}
+};
+
+module.exports = function (Traits) {
+
+    return Traits.create('rappers', Rapper, { indexes });
+};
+
+```
 
 ```javascript
 
@@ -14,65 +121,10 @@ const Traits = require('rethinkdb-traits')({
     password: ''
 });
 
-const mapNewVals = function (rql) {
-
-    return rql('changes').map(function (change) {
-
-        return change('new_val');
-    });
-};
 
 Promise.all([
-
-    Traits.create('coasts',{
-        traits: {
-            withRappers: function(rql) {
-                return rql.merge(function (coast) {
-                    return coast.merge({
-                        rappers: r.table('rappers')
-                            .getAll(coast('id'), { index: 'coastId' })
-                            .coerceTo('array')
-                    });
-                })
-            }
-        },
-        after: {
-            create: [mapNewVals],
-            withRappers: [
-                function (result) {
-                    return result.coerceTo('array')
-                } 
-            ]
-        }
-    }),
-
-    Traits.create('rappers', {
-        traits: {
-            // Will be accessible thru Rapper.withGroup()
-            withCoast: function (rql) {
-
-                return rql.map(function (rapper) {
-
-                    return rapper.merge({
-                        coast: r.table('coasts')
-                            .getAll(rapper('coastId'))
-                            .without('id')
-                            .coerceTo('array')
-                    }).without('coastId')
-                });
-            }
-        },
-        after: {
-            create: [mapNewVals],
-            withCoast: function (res) {
-                return res.coerceTo('array');
-            }
-        }
-    },{
-        indexes: {
-            coastId: {}
-        }
-    })
+    require('./models/coast')(Traits),
+    require('./models/rapper')(Traits)
 ]).then( (promises) => {
 
     const [ Coast, Rapper ] = promises;
