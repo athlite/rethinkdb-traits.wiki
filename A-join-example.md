@@ -1,4 +1,4 @@
-## How to compose relations between Group and Rapper
+## Compose one-to-many relationship between Group and Rapper
 
 ```javascript
 
