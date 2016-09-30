@@ -1,6 +1,10 @@
-## Compose one-to-many relationship between Group and Rapper
+## Compose one-to-many relationship between Coast and Rappers
+
+... and vice versa
 
 ```javascript
+
+let Rapper;
 
 Promise = require('bluebird');
 const r = require('rethinkdb');
@@ -22,14 +26,13 @@ const mapNewVals = function (rql) {
 
 Promise.all([
 
-    Traits.create('groups',{
+    Traits.create('coasts',{
         traits: {
-            // Group.withRappers()
             withRappers: function(rql) {
-                return rql.merge(function (group) {
-                    return group.merge({
+                return rql.merge(function (coast) {
+                    return coast.merge({
                         rappers: r.table('rappers')
-                            .getAll(group('id'), { index: 'groupId' })
+                            .getAll(coast('id'), { index: 'coastId' })
                             .coerceTo('array')
                     });
                 })
@@ -48,35 +51,35 @@ Promise.all([
     Traits.create('rappers', {
         traits: {
             // Will be accessible thru Rapper.withGroup()
-            withGroup: function (rql) {
+            withCoast: function (rql) {
 
                 return rql.map(function (rapper) {
 
                     return rapper.merge({
-                        group: r.table('groups')
-                            .getAll(rapper('groupId'))
+                        coast: r.table('coasts')
+                            .getAll(rapper('coastId'))
                             .without('id')
                             .coerceTo('array')
-                    }).without('groupId')
+                    }).without('coastId')
                 });
             }
         },
         after: {
             create: [mapNewVals],
-            withGroup: function (res) {
+            withCoast: function (res) {
                 return res.coerceTo('array');
             }
         }
     },{
         indexes: {
-            groupId: {}
+            coastId: {}
         }
     })
 ]).then( (promises) => {
 
-    const [ Group, Rapper ] = promises;
+    const [ Coast, Rapper ] = promises;
 
-    return Group.create([
+    return Coast.create([
         {
             name: 'West Coast'
         },
@@ -84,34 +87,34 @@ Promise.all([
             name: 'East Coast'
         }
     ], { returnChanges: true })
-    .then( (groups) => {
+    .then( (coasts) => {
 
-        const [westCoast,eastCoast] = groups;
+        const [westCoast,eastCoast] = coasts;
 
         return Rapper.create([{
             name: 'Biggie Smalls',
-            groupId: eastCoast.id
+            coastId: eastCoast.id
         },{
             name: 'Tupac',
-            groupId: westCoast.id
+            coastId: westCoast.id
         },{
             name: 'Method Man',
-            groupId: eastCoast.id
+            coastId: eastCoast.id
         }], { returnChanges: true });
     })
     .then( (res) => {
 
         // This is it!
         // A reusable function!
-        return Group.withRappers();
+        return Coast.withRappers();
     })
-    .then( (groups) => {
+    .then( (coasts) => {
 
-        // groups will be joined with rappers
-        console.log(JSON.stringify(groups,null,4));
+        // coasts will be joined with rappers
+        console.log(JSON.stringify(coasts,null,4));
 
         // clean it up
-        return Promise.all([Rapper.delete(),Group.delete()]);
+        return Promise.all([Rapper.delete(),Coast.delete()]);
     })
     .then( (promises) => {
 
@@ -124,32 +127,33 @@ Promise.all([
 });
 ```
 
-This will yield these results
+This will yield
+
 ```json
 [
     {
-        "id": "4e714e75-5d93-4cc1-8677-d5e3c5b52de9",
+        "id": "c55643b3-36ab-4fc0-b15b-d1c338fe2e55",
         "name": "East Coast",
         "rappers": [
             {
-                "groupId": "4e714e75-5d93-4cc1-8677-d5e3c5b52de9",
-                "id": "3d37615b-b8c9-414b-905a-50950ed9c1cc",
-                "name": "Method Man"
+                "coastId": "c55643b3-36ab-4fc0-b15b-d1c338fe2e55",
+                "id": "781687dc-2d85-461e-86f4-2d272e2b19f4",
+                "name": "Biggie Smalls"
             },
             {
-                "groupId": "4e714e75-5d93-4cc1-8677-d5e3c5b52de9",
-                "id": "7be954f8-0c17-4a52-b5e3-6be814f0c538",
-                "name": "Biggie Smalls"
+                "coastId": "c55643b3-36ab-4fc0-b15b-d1c338fe2e55",
+                "id": "f30048ae-f405-4c6f-8991-3e324139d04e",
+                "name": "Method Man"
             }
         ]
     },
     {
-        "id": "9c4b05c5-aca6-4e8a-b338-acf8c304b427",
+        "id": "de960a2f-5a68-4256-ab0f-5eae6fb7dcbb",
         "name": "West Coast",
         "rappers": [
             {
-                "groupId": "9c4b05c5-aca6-4e8a-b338-acf8c304b427",
-                "id": "87eaec09-aced-4315-a284-8be9b9a99645",
+                "coastId": "de960a2f-5a68-4256-ab0f-5eae6fb7dcbb",
+                "id": "cac438e0-f5d8-4375-936f-3a5bfbdf07b7",
                 "name": "Tupac"
             }
         ]
