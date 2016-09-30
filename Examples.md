@@ -1,1 +1,1 @@
-Welcome to the rethinkdb-traits wiki!
+Nothing here yet, but more elaborate examples are soon to appear.
