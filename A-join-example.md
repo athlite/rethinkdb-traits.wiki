@@ -1,6 +1,6 @@
 ## Compose one-to-many relationship between Coast and Rappers
 
-A model: Coast
+A model: Coast. ie. ./models/coast.js
 
 ```javascript
 const r = require('rethinkdb');
@@ -40,7 +40,7 @@ module.exports = function (Traits) {
     return Traits.create('coasts', Coast);
 };
 ```
-Another model: Rapper
+Another model: Rapper. ./models/rapper.js
 
 ```javascript
 const r = require('rethinkdb');
