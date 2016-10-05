@@ -3,7 +3,7 @@
 const r = require('rethinkdb');
 Trait.create('people', {
      create: function (rql, object, options) {
-         return rql.insert(Object.assign({ createdAt: r.now()}), options);
+         return rql.insert({}, object, Object.assign({ createdAt: r.now()}), options);
      },
      after: {
          function (rql) {
