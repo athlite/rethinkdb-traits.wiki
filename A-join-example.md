@@ -6,17 +6,16 @@ A model: Coast. ie. ./models/coast.js
 const r = require('rethinkdb');
 
 const Coast = {
-    traits: {
-        // will be accessible thru Coast.withRappers()
-        withRappers: function(rql) {
-            return rql.merge(function (coast) {
-                return coast.merge({
-                    rappers: r.table('rappers')
-                        .getAll(coast('id'), { index: 'coastId' })
-                        .coerceTo('array')
-                });
-            })
-        }
+
+    // will be accessible thru Coast.withRappers()
+    withRappers: function(rql) {
+        return rql.merge(function (coast) {
+            return coast.merge({
+                rappers: r.table('rappers')
+                    .getAll(coast('id'), { index: 'coastId' })
+                    .coerceTo('array')
+            });
+        })
     },
     after: {
         create: [
@@ -58,16 +57,14 @@ const mergeCoast = function (rql) {
 };
 
 const Rapper = {
-    traits: {
-        byNameWithCoast: function (rql, name) {
-            return rql.getAll(name, { index: 'name' });
-        },
-        // Will be accessible thru Rapper.withGroup()
-        withCoast: function (rql) {
+    byNameWithCoast: function (rql, name) {
+        return rql.getAll(name, { index: 'name' });
+    },
+    // Will be accessible thru Rapper.withGroup()
+    withCoast: function (rql) {
 
-            // do everything in before action
-            return rql;
-        }
+        // do everything in before action
+        return rql;
     },
     before: {
         'withCoast': [mergeCoast]
