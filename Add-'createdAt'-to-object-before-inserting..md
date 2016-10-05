@@ -2,10 +2,8 @@
 // init
 const r = require('rethinkdb');
 Trait.create('people', {
-     traits: {
-         create: function (rql, object, options) {
-             return rql.insert(Object.assign({ createdAt: r.now()}), options);
-         } 
+     create: function (rql, object, options) {
+         return rql.insert(Object.assign({ createdAt: r.now()}), options);
      },
      after: {
          function (rql) {
