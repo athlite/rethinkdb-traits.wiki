@@ -2,12 +2,15 @@
 // init
 const r = require('rethinkdb');
 const Traits = require('rethinkdb-traits');
+
 const Base = Traits.config({
     db: 'test',
     user: 'test',
     password: ''
 });
+
 const modelCreate = Traits.modelCreateFrom(Base);
+
 modelCreate('people', {
      create: function (rql, object, options) {
          return rql.insert({}, object, Object.assign({ createdAt: r.now()}), options);
