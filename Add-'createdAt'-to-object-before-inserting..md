@@ -1,7 +1,14 @@
 ```js
 // init
 const r = require('rethinkdb');
-Trait.create('people', {
+const Traits = require('rethinkdb-traits');
+const Base = Traits.config({
+    db: 'test',
+    user: 'test',
+    password: ''
+});
+const modelCreate = Traits.modelCreateFrom(Base);
+modelCreate('people', {
      create: function (rql, object, options) {
          return rql.insert({}, object, Object.assign({ createdAt: r.now()}), options);
      },
@@ -12,7 +19,7 @@ Trait.create('people', {
      }
 }).then( (_Person) => {
     Person = _Person;
-})
+});
 ```
 Somewhere in your (hapi?)app
 ```js
